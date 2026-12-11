@@ -355,6 +355,37 @@ public class ChatControlAttachmentAndCancellationTests
 			}
 		}
 
+#if NET10_0_OR_GREATER
+		[TestCase(false)]
+		[TestCase(true)]
+		public async Task Adds_Bitmap_From_Typed_Clipboard_Data_As_Png(bool useDevExpress)
+		{
+			using var chatControl = useDevExpress ? (ChatControl)new DXChatControl() : new ChatControl();
+			using var inputControl = CreateInputControl(useDevExpress);
+			typeof(ChatControl).GetProperty(nameof(ChatControl.InputControl))!.SetValue(chatControl, inputControl);
+			using var bitmap = new Bitmap(2, 2);
+			IDataObject data = new TypedBitmapDataObject(bitmap);
+
+			data.GetDataPresent(DataFormats.Bitmap).ShouldBeTrue();
+			data.GetData(DataFormats.Bitmap).ShouldBeNull();
+
+			var added = await chatControl.AddClipboardContentToInputAsync(data);
+
+			added.ShouldBe(1);
+			var attachment = ((IChatAttachmentInputControl)inputControl).PendingAttachments.Single();
+			attachment.MediaType.ShouldBe("image/png");
+			using var stream = new MemoryStream(attachment.Data.ToArray());
+			using var image = Image.FromStream(stream);
+			image.RawFormat.Guid.ShouldBe(System.Drawing.Imaging.ImageFormat.Png.Guid);
+			image.Size.ShouldBe(bitmap.Size);
+		}
+
+		private sealed class TypedBitmapDataObject(Bitmap bitmap) : DataObject(DataFormats.Bitmap, bitmap), IDataObject
+		{
+			object? IDataObject.GetData(string format) => null;
+		}
+#endif
+
 		private static Control CreateInputControl(bool useDevExpress)
 		{
 			return useDevExpress ? new DXChatInputControl() : new ChatInputControl();

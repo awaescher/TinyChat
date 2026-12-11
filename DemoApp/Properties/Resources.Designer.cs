@@ -59,5 +59,23 @@ namespace DemoApp.Properties {
                 resourceCulture = value;
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You liked this message..
+        /// </summary>
+        internal static string LikeMessageConfirmation {
+            get {
+                return ResourceManager.GetString("LikeMessageConfirmation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Like this message.
+        /// </summary>
+        internal static string LikeMessageToolTip {
+            get {
+                return ResourceManager.GetString("LikeMessageToolTip", resourceCulture);
+            }
+        }
     }
 }

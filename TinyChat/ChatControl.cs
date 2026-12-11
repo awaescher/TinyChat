@@ -1994,7 +1994,8 @@ IChatMessage message) => new FunctionCallMessageControl { Message = message, All
 		if (data.GetDataPresent(DataFormats.FileDrop) && data.GetData(DataFormats.FileDrop) is string[] filePaths)
 			return await AddFilesToInputAsync(filePaths, cancellationToken).ConfigureAwait(true);
 
-		if (!data.GetDataPresent(DataFormats.Bitmap) || data.GetData(DataFormats.Bitmap) is not Image image)
+		var image = ClipboardAttachmentHelper.GetBitmap(data);
+		if (image is null)
 			return 0;
 
 		cancellationToken.ThrowIfCancellationRequested();
